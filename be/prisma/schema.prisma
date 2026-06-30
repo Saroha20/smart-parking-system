@@ -1,0 +1,98 @@
+
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  ADMIN
+  OPERATOR
+}
+
+enum SlotStatus {
+  VACANT
+  OCCUPIED
+  MAINTENANCE
+}
+
+enum VehicleType {
+  CAR
+  BIKE
+  SUV
+  TRUCK
+}
+
+enum SessionStatus {
+  ACTIVE
+  COMPLETED
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      UserRole @default(OPERATOR)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ParkingSlot {
+  id         String @id @default(uuid())
+  slotNumber String @unique
+  floor      Int
+  status     SlotStatus @default(VACANT)
+
+  sessions ParkingSession[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Vehicle {
+  id          String @id @default(uuid())
+  plateNumber String @unique
+  vehicleType VehicleType
+
+  sessions ParkingSession[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ParkingSession {
+  id String @id @default(uuid())
+
+  vehicleId String
+  slotId    String
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id])
+  slot    ParkingSlot @relation(fields: [slotId], references: [id])
+
+  entryTime DateTime
+  exitTime  DateTime?
+
+  amount Decimal? @db.Decimal(10,2)
+
+  status SessionStatus @default(ACTIVE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PricingRule {
+  id String @id @default(uuid())
+
+  vehicleType VehicleType @unique
+
+  pricePerHour Decimal @db.Decimal(10,2)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
